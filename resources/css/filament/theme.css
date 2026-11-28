@@ -1,0 +1,273 @@
+@import '../../../vendor/filament/filament/resources/css/theme.css';
+
+@source '../../../app/Filament/**/*';
+@source '../../../resources/views/filament/**/*';
+@source '../../../resources/views/components/**/*';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Skala tipografi Digincome digeser satu tingkat dari default Tailwind
+       (xs→sm, sm→base, base→lg, dst.) supaya teks panel lebih mudah dibaca
+       tanpa harus mengubah setiap komponen Filament satu per satu. */
+    --text-xs: 0.875rem;
+    --text-xs--line-height: 1.25rem;
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.5rem;
+    --text-base: 1.125rem;
+    --text-base--line-height: 1.75rem;
+    --text-lg: 1.25rem;
+    --text-lg--line-height: 1.75rem;
+    --text-xl: 1.5rem;
+    --text-xl--line-height: 2rem;
+    --text-2xl: 1.875rem;
+    --text-2xl--line-height: 2.25rem;
+    --text-3xl: 2.25rem;
+    --text-3xl--line-height: 2.5rem;
+    --text-4xl: 3rem;
+    --text-4xl--line-height: 1.1;
+}
+
+@layer base {
+    .fi-body {
+        @apply bg-slate-50 text-slate-900 antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fi-main {
+        @apply bg-transparent;
+    }
+
+    ::selection {
+        @apply bg-emerald-100 text-emerald-900;
+    }
+}
+
+@layer components {
+    .fi-header-heading {
+        @apply text-[1.875rem] font-semibold tracking-[-0.02em] text-slate-950 sm:text-[2.125rem];
+    }
+
+    .fi-header-subheading {
+        @apply mt-1 max-w-2xl text-sm leading-relaxed text-slate-500;
+    }
+
+    .fi-simple-header-heading {
+        @apply text-2xl font-semibold tracking-[-0.02em] text-slate-950;
+    }
+
+    .fi-simple-header-subheading {
+        @apply mt-1 text-sm text-slate-500;
+    }
+
+    .fi-section:not(.fi-section-not-contained) {
+        @apply rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-slate-200/80;
+    }
+
+    .fi-section:not(.fi-section-not-contained) > .fi-section-header {
+        @apply px-5 py-4;
+    }
+
+    .fi-section:not(.fi-section-not-contained):not(.fi-divided) > .fi-section-content-ctn > .fi-section-content {
+        @apply p-5;
+    }
+
+    .fi-section:not(.fi-section-not-contained).fi-section-has-header:not(.fi-collapsed) > .fi-section-content-ctn {
+        @apply border-t border-slate-100;
+    }
+
+    .fi-section .fi-section-header-heading {
+        @apply text-sm font-semibold tracking-[-0.01em] text-slate-900;
+    }
+
+    .fi-section .fi-section-header-description {
+        @apply mt-0.5 text-xs leading-relaxed text-slate-500;
+    }
+
+    /* Tanpa track eksplisit, kolom `auto` pada section ini melebar mengikuti
+       max-content teks heading sehingga kartu statistik keluar dari layar. */
+    .fi-section.fi-section-not-contained:not(.fi-aside) {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+
+    /* Tinggi tombol dikunci lewat min-height + padding vertikal yang pas dengan
+       line-height teks (24px + 6px + 6px = 36px). Sebelumnya `height: 36px`
+       bertabrakan dengan `py-2` bawaan Filament sehingga isi tombol meluber
+       ke bawah dan label/ikon terlihat tidak rata tengah. */
+    .fi-btn {
+        @apply min-h-9 rounded-lg px-3.5 py-1.5 font-medium;
+    }
+
+    .fi-btn.fi-size-sm {
+        @apply min-h-8 px-3 py-1 text-xs;
+    }
+
+    .fi-btn.fi-size-lg {
+        @apply min-h-10 px-4 py-2 text-sm;
+    }
+
+    .fi-input-wrp {
+        @apply min-h-10 rounded-lg bg-white shadow-none ring-slate-300/80;
+    }
+
+    .fi-fo-field-label-content {
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    .fi-fo-field-wrp-error-message {
+        @apply text-xs;
+    }
+
+    .fi-ta-ctn {
+        @apply rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-slate-200/80;
+    }
+
+    .fi-ta-header {
+        @apply border-slate-200/80 px-5 py-4;
+    }
+
+    .fi-ta-header-heading {
+        @apply text-sm font-semibold tracking-[-0.01em] text-slate-900;
+    }
+
+    .fi-ta-header-description {
+        @apply text-xs text-slate-500;
+    }
+
+    .fi-ta-table > thead > tr {
+        @apply bg-slate-50;
+    }
+
+    .fi-ta-table > thead > tr > th {
+        @apply px-3 py-2.5 text-xs font-medium text-slate-500;
+    }
+
+    .fi-ta-table > tbody {
+        @apply divide-y divide-slate-100;
+    }
+
+    .fi-ta-row {
+        @apply transition-colors;
+    }
+
+    .fi-ta-row:hover {
+        @apply bg-slate-50/50;
+    }
+
+    .fi-ta-cell {
+        @apply py-3;
+    }
+
+    .fi-ta-cell:has(.fi-ta-actions) {
+        @apply py-2.5;
+    }
+
+    .fi-wi-stats-overview-stat {
+        @apply rounded-xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-slate-200/80;
+    }
+
+    .fi-wi-stats-overview-stat-label {
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    .fi-wi-stats-overview-stat-value {
+        @apply text-2xl font-semibold tracking-[-0.02em] tabular-nums;
+    }
+
+    .fi-wi-stats-overview-stat-description {
+        @apply text-xs text-slate-500;
+    }
+
+    .fi-simple-main {
+        @apply rounded-xl bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] ring-1 ring-slate-200/80;
+    }
+
+    .fi-sidebar {
+        @apply bg-white;
+    }
+
+    .fi-sidebar-item-label,
+    .fi-sidebar-group-label {
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    .fi-sidebar-item-btn {
+        @apply rounded-lg;
+    }
+
+    .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+        @apply bg-emerald-50 text-emerald-700;
+    }
+
+    .fi-badge {
+        @apply text-xs font-medium;
+    }
+
+    .fi-breadcrumbs {
+        @apply text-xs;
+    }
+
+    .fi-tabs-tab {
+        @apply text-sm font-medium;
+    }
+
+    .fi-modal-window {
+        @apply rounded-xl;
+    }
+
+    .digi-money,
+    .digi-num {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.01em;
+    }
+
+    .digi-progress {
+        @apply h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-white/10;
+    }
+
+    .digi-progress-bar {
+        @apply h-full rounded-full transition-all duration-300;
+    }
+
+    .digi-list-row {
+        @apply flex items-center gap-3 border-b border-slate-100 py-3 last:border-0 dark:border-white/5;
+    }
+
+    .digi-icon-box {
+        @apply flex size-9 shrink-0 items-center justify-center rounded-lg;
+    }
+}
+
+/* Nominal statistik bisa sangat panjang (mis. Rp186.125.000). Ukuran dasar
+   utilities Filament (text-3xl) membuatnya melewati kartu 4 kolom, jadi
+   ukurannya dibatasi. Ditulis di luar layer agar menang atas utilities. */
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    white-space: nowrap;
+}
+
+/* Pada 1280-1439px kartu masih 4 kolom dengan lebar terbatas. */
+@media (min-width: 1280px) and (max-width: 1439px) {
+    .fi-wi-stats-overview-stat-value {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+}
+
+/* Tombol primary (aksi "Tambah ...", "Simpan", "Terapkan filter") memakai
+   hijau tua dengan teks putih agar kontrasnya jelas; bawaan Filament adalah
+   hijau muda dengan teks hijau gelap yang menyatu dengan latarnya.
+   Wajib di luar layer: utilities `fi-bg-color-*` / `fi-text-color-*` berada di
+   layer utilities dan akan menang atas custom property di layer components. */
+.fi-btn:not(.fi-outlined).fi-color-primary {
+    --bg: var(--primary-700);
+    --hover-bg: var(--primary-600);
+    --text: #fff;
+    --hover-text: #fff;
+    --dark-bg: var(--primary-600);
+    --dark-hover-bg: var(--primary-500);
+    --dark-text: #fff;
+    --dark-hover-text: #fff;
+}
+

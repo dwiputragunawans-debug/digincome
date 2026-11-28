@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer base {
+    html {
+        @apply antialiased;
+    }
+
+    body {
+        @apply bg-slate-50/70 text-slate-900 antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    ::selection {
+        @apply bg-emerald-100 text-emerald-900;
+    }
+}
+
+@layer components {
+    .digi-card {
+        @apply rounded-xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)];
+    }
+
+    .digi-btn-primary {
+        @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2;
+    }
+
+    .digi-btn-secondary {
+        @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2;
+    }
+
+    .digi-kicker {
+        @apply text-xs font-medium text-emerald-700;
+    }
+
+    .digi-label {
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    .digi-num {
+        font-variant-numeric: tabular-nums;
+    }
+}
