@@ -12,8 +12,10 @@ use App\Models\Category;
 use App\Models\Liability;
 use App\Models\ScheduledTransaction;
 use App\Models\Transaction;
+use App\Support\Period;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 class FinanceService
@@ -129,7 +131,7 @@ class FinanceService
 
         return [
             'month' => $start,
-            'monthLabel' => $start->locale('id')->translatedFormat('F Y'),
+            'monthLabel' => Period::label($start),
             'income' => $current['income'],
             'expense' => $current['expense'],
             'netCashFlow' => $netCashFlow,
@@ -188,15 +190,16 @@ class FinanceService
     }
 
     /**
-     * Tren pemasukan & pengeluaran beberapa bulan terakhir.
+     * Tren pemasukan & pengeluaran beberapa bulan terakhir, berakhir pada bulan
+     * yang dipilih (default: bulan berjalan).
      *
      * @return array<int, array{label: string, income: float, expense: float}>
      */
-    public function monthlyTrend(int $months = 6): array
+    public function monthlyTrend(int $months = 6, ?CarbonInterface $month = null): array
     {
         $months = max(1, $months);
-        $start = CarbonImmutable::now()->startOfMonth()->subMonthsNoOverflow($months - 1);
-        $end = CarbonImmutable::now()->endOfMonth();
+        $end = CarbonImmutable::instance($month ?? now())->startOfMonth()->endOfMonth();
+        $start = $end->startOfMonth()->subMonthsNoOverflow($months - 1);
 
         $series = [];
         $cursor = $start->copy();
@@ -231,6 +234,82 @@ class FinanceService
         }
 
         return array_values($series);
+    }
+
+    /**
+     * Daftar bulan yang bisa dipilih pada filter dashboard, urut dari yang
+     * terbaru. Mencakup bulan-bulan yang punya transaksi atau anggaran, ditambah
+     * bulan berjalan dan bulan yang sedang dipilih.
+     *
+     * @return array<string, string> Contoh: ['2026-11' => 'November 2026']
+     */
+    public function availableMonths(?string $selected = null): array
+    {
+        $current = CarbonImmutable::now()->startOfMonth();
+
+        $transactionBounds = Transaction::query()
+            ->selectRaw('MIN(date) AS earliest, MAX(date) AS latest')
+            ->first();
+
+        $budgetBounds = Budget::query()
+            ->selectRaw('MIN(year * 100 + month) AS earliest, MAX(year * 100 + month) AS latest')
+            ->first();
+
+        $start = $current;
+        $end = $current;
+
+        if (filled($transactionBounds?->earliest)) {
+            $start = CarbonImmutable::parse($transactionBounds->earliest)->startOfMonth();
+        }
+
+        if (filled($transactionBounds?->latest)) {
+            $latest = CarbonImmutable::parse($transactionBounds->latest)->startOfMonth();
+
+            if ($latest->greaterThan($end)) {
+                $end = $latest;
+            }
+        }
+
+        if (filled($budgetBounds?->earliest)) {
+            $earliestBudget = $this->budgetMonth((int) $budgetBounds->earliest);
+
+            if ($earliestBudget->lessThan($start)) {
+                $start = $earliestBudget;
+            }
+        }
+
+        if (filled($budgetBounds?->latest)) {
+            $latestBudget = $this->budgetMonth((int) $budgetBounds->latest);
+
+            if ($latestBudget->greaterThan($end)) {
+                $end = $latestBudget;
+            }
+        }
+
+        if ($start->greaterThan($end)) {
+            $start = $end;
+        }
+
+        $months = [];
+
+        for ($cursor = $end; $cursor->greaterThanOrEqualTo($start); $cursor = $cursor->subMonthNoOverflow()) {
+            $months[Period::value($cursor)] = Period::label($cursor);
+        }
+
+        $selectedMonth = Period::month($selected);
+
+        if (! isset($months[Period::value($selectedMonth)])) {
+            $months[Period::value($selectedMonth)] = Period::label($selectedMonth);
+        }
+
+        krsort($months);
+
+        return $months;
+    }
+
+    protected function budgetMonth(int $yearMonth): CarbonImmutable
+    {
+        return CarbonImmutable::create(intdiv($yearMonth, 100), $yearMonth % 100, 1)->startOfMonth();
     }
 
     /**
@@ -347,17 +426,35 @@ class FinanceService
     }
 
     /**
-     * @return Collection<int, Transaction>
+     * Query transaksi terbaru, opsional dibatasi pada satu bulan agar widget
+     * tabel mengikuti filter periode dashboard.
+     *
+     * @return Builder<Transaction>
      */
-    public function recentTransactions(int $limit = 6): Collection
+    public function recentTransactionsQuery(int $limit = 6, ?CarbonInterface $month = null): Builder
     {
-        return Transaction::query()
+        $query = Transaction::query()
             ->with(['category', 'account', 'toAccount'])
             ->orderByDesc('date')
             ->orderByDesc('time')
             ->orderByDesc('id')
-            ->limit($limit)
-            ->get();
+            ->limit($limit);
+
+        if ($month !== null) {
+            $start = CarbonImmutable::instance($month)->startOfMonth();
+
+            $query->whereBetween('date', [$start->toDateString(), $start->endOfMonth()->toDateString()]);
+        }
+
+        return $query;
+    }
+
+    /**
+     * @return Collection<int, Transaction>
+     */
+    public function recentTransactions(int $limit = 6, ?CarbonInterface $month = null): Collection
+    {
+        return $this->recentTransactionsQuery($limit, $month)->get();
     }
 
     /**

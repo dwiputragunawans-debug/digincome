@@ -3,6 +3,7 @@
 namespace App\Filament\App\Widgets;
 
 use App\Enums\AppFeature;
+use App\Filament\App\Widgets\Concerns\InteractsWithDashboardMonth;
 use App\Services\FinanceService;
 use App\Support\Money;
 use Filament\Widgets\StatsOverviewWidget;
@@ -10,9 +11,11 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class FinanceStatsOverview extends StatsOverviewWidget
 {
+    use InteractsWithDashboardMonth;
+
     protected static ?int $sort = 1;
 
-    protected ?string $heading = 'Ringkasan Bulan Ini';
+    protected ?string $heading = 'Ringkasan';
 
     protected ?string $description = null;
 
@@ -33,9 +36,10 @@ class FinanceStatsOverview extends StatsOverviewWidget
 
     protected function getStats(): array
     {
+        $month = $this->selectedMonth();
         $service = app(FinanceService::class);
-        $summary = $service->summary();
-        $trend = collect($service->monthlyTrend(6));
+        $summary = $service->summary($month);
+        $trend = collect($service->monthlyTrend(6, $month));
 
         $this->heading = 'Ringkasan '.$summary['monthLabel'];
         $this->description = 'Perbandingan dengan bulan sebelumnya dan posisi kekayaan bersih saat ini.';
@@ -69,7 +73,7 @@ class FinanceStatsOverview extends StatsOverviewWidget
                 ->chart($trend->map(fn (array $month): float => $month['income'] - $month['expense'])->all())
                 ->chartColor($summary['netCashFlow'] >= 0 ? 'success' : 'danger'),
             Stat::make('Kekayaan Bersih', Money::idr($summary['netWorth']))
-                ->description('Kas + aset − utang')
+                ->description('Kas + aset − utang (posisi saat ini)')
                 ->descriptionIcon('heroicon-o-chart-pie')
                 ->descriptionColor('gray')
                 ->icon('heroicon-o-chart-pie')

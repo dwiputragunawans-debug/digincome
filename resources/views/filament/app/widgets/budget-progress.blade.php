@@ -1,6 +1,6 @@
 <x-filament-widgets::widget>
     <x-filament::section>
-        <x-slot name="heading">Anggaran Bulan Ini</x-slot>
+        <x-slot name="heading">Anggaran {{ $monthLabel }}</x-slot>
 
         <x-slot name="afterHeader">
             <x-filament::link :href="$manageUrl" size="sm" icon="heroicon-m-arrow-right" icon-position="after">
@@ -45,7 +45,7 @@
                         <x-filament::icon icon="heroicon-o-calculator" class="size-5" />
                     </span>
                     <p class="text-sm font-medium text-slate-900 dark:text-white">Belum ada anggaran</p>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Buat anggaran bulanan per kategori agar pengeluaran lebih terkendali.</p>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Buat anggaran untuk {{ $monthLabel }} per kategori agar pengeluaran lebih terkendali.</p>
                     <x-filament::button :href="$manageUrl" size="sm" color="primary" class="mt-4" icon="heroicon-o-plus">
                         Buat anggaran
                     </x-filament::button>

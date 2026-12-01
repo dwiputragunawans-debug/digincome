@@ -2,6 +2,8 @@
     <x-filament::section>
         <x-slot name="heading">Jatuh Tempo Berikutnya</x-slot>
 
+        <x-slot name="description">Jadwal aktif terdekat, tidak mengikuti filter periode.</x-slot>
+
         <x-slot name="afterHeader">
             <x-filament::link :href="$manageUrl" size="sm" icon="heroicon-m-arrow-right" icon-position="after">
                 Kelola

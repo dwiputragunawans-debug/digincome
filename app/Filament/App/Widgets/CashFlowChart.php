@@ -3,17 +3,20 @@
 namespace App\Filament\App\Widgets;
 
 use App\Enums\AppFeature;
+use App\Filament\App\Widgets\Concerns\InteractsWithDashboardMonth;
 use App\Services\FinanceService;
 use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 
 class CashFlowChart extends ChartWidget
 {
+    use InteractsWithDashboardMonth;
+
     protected static ?int $sort = 2;
 
     protected int|string|array $columnSpan = 8;
 
-    protected ?string $heading = 'Arus Kas 6 Bulan Terakhir';
+    protected ?string $heading = 'Arus Kas 6 Bulan';
 
     protected ?string $description = 'Perbandingan pemasukan dan pengeluaran per bulan.';
 
@@ -26,7 +29,10 @@ class CashFlowChart extends ChartWidget
 
     protected function getData(): array
     {
-        $trend = collect(app(FinanceService::class)->monthlyTrend(6));
+        $month = $this->selectedMonth();
+        $trend = collect(app(FinanceService::class)->monthlyTrend(6, $month));
+
+        $this->description = 'Perbandingan pemasukan dan pengeluaran per bulan hingga '.$this->selectedMonthLabel().'.';
 
         return [
             'datasets' => [

@@ -23,7 +23,6 @@ class AccountsOverview extends Widget
     protected function getViewData(): array
     {
         $rows = collect(app(FinanceService::class)->accountBalances());
-        $summary = app(FinanceService::class)->summary();
 
         $cash = $rows->where('is_liability', false)->sum('balance');
         $debt = $rows->where('is_liability', true)->sum('balance');
@@ -33,7 +32,6 @@ class AccountsOverview extends Widget
             'total' => $rows->count(),
             'cash' => $cash,
             'debt' => $debt,
-            'summary' => $summary,
             'manageUrl' => AccountResource::getUrl('index'),
         ];
     }

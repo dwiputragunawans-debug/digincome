@@ -2,6 +2,8 @@
     <x-filament::section>
         <x-slot name="heading">Rekening Saya</x-slot>
 
+        <x-slot name="description">Saldo terkini, tidak mengikuti filter periode.</x-slot>
+
         <x-slot name="afterHeader">
             <x-filament::link :href="$manageUrl" size="sm" icon="heroicon-m-arrow-right" icon-position="after">
                 Kelola

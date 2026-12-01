@@ -8,6 +8,9 @@ use App\Filament\Admin\Resources\Users\Pages\ManageUsers;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Admin\Widgets\UserStatsOverview;
 use App\Filament\App\Pages\Settings\FeatureAccess;
+use App\Filament\App\Widgets\AccountsOverview;
+use App\Filament\App\Widgets\BudgetProgress;
+use App\Filament\App\Widgets\RecentTransactionsTable;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,9 +56,11 @@ class FeatureAccessTest extends TestCase
 
         $this->actingAs($user)->get('/app')->assertOk()
             ->assertSee('Sebagian fitur terkunci')
-            ->assertSee('Terkunci')
-            ->assertDontSee('Transaksi Terbaru')
-            ->assertDontSee('Anggaran Bulan Ini');
+            ->assertSee('Terkunci');
+
+        $this->assertFalse(RecentTransactionsTable::canView());
+        $this->assertFalse(BudgetProgress::canView());
+        $this->assertTrue(AccountsOverview::canView());
 
         $this->actingAs($user)->get('/app/transactions')->assertForbidden();
         $this->actingAs($user)->get('/app/categories')->assertForbidden();

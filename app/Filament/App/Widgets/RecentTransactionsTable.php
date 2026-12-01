@@ -4,7 +4,9 @@ namespace App\Filament\App\Widgets;
 
 use App\Enums\AppFeature;
 use App\Filament\App\Resources\Transactions\TransactionResource;
+use App\Filament\App\Widgets\Concerns\InteractsWithDashboardMonth;
 use App\Models\Transaction;
+use App\Services\FinanceService;
 use App\Support\Money;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
@@ -13,6 +15,8 @@ use Filament\Widgets\TableWidget;
 
 class RecentTransactionsTable extends TableWidget
 {
+    use InteractsWithDashboardMonth;
+
     protected static ?int $sort = 7;
 
     protected int|string|array $columnSpan = 12;
@@ -25,9 +29,9 @@ class RecentTransactionsTable extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(Transaction::query()->with(['category', 'account', 'toAccount'])->limit(6))
+            ->query(app(FinanceService::class)->recentTransactionsQuery(6, $this->selectedMonth()))
             ->heading('Transaksi Terbaru')
-            ->description('Enam transaksi terakhir yang kamu catat.')
+            ->description('Enam transaksi terakhir pada '.$this->selectedMonthLabel().'.')
             ->headerActions([
                 Action::make('viewAll')
                     ->label('Lihat semua')
@@ -74,7 +78,7 @@ class RecentTransactionsTable extends TableWidget
             ->paginated(false)
             ->recordUrl(fn (Transaction $record): string => TransactionResource::getUrl('edit', ['record' => $record]))
             ->emptyStateHeading('Belum ada transaksi')
-            ->emptyStateDescription('Transaksi terbaru akan tampil di sini setelah kamu mencatatnya.')
+            ->emptyStateDescription('Belum ada transaksi pada '.$this->selectedMonthLabel().'.')
             ->emptyStateIcon('heroicon-o-banknotes')
             ->emptyStateActions([
                 Action::make('create')

@@ -3,13 +3,18 @@
 namespace App\Filament\App\Widgets;
 
 use App\Enums\AppFeature;
+use App\Filament\App\Widgets\Concerns\InteractsWithDashboardMonth;
 use App\Services\FinanceService;
+use App\Support\Money;
+use Filament\Support\Components\Attributes\Unexposed;
 use Filament\Support\RawJs;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ExpenseBreakdownChart extends ChartWidget
 {
+    use InteractsWithDashboardMonth;
+
     protected static ?int $sort = 3;
 
     protected int|string|array $columnSpan = 4;
@@ -18,6 +23,11 @@ class ExpenseBreakdownChart extends ChartWidget
 
     protected ?string $maxHeight = '300px';
 
+    /**
+     * @var array{total: float, items: array<int, array<string, mixed>>}|null
+     */
+    private ?array $breakdown = null;
+
     public static function canView(): bool
     {
         return (bool) auth()->user()?->canUseFeature(AppFeature::Transactions);
@@ -25,9 +35,9 @@ class ExpenseBreakdownChart extends ChartWidget
 
     protected function getData(): array
     {
-        $breakdown = app(FinanceService::class)->categoryBreakdown();
+        $breakdown = $this->breakdown();
 
-        $this->description = 'Total pengeluaran bulan ini '.number_format($breakdown['total'], 0, ',', '.').' rupiah.';
+        $this->description = 'Total pengeluaran '.$this->selectedMonthLabel().' '.Money::idr($breakdown['total']).'.';
 
         return [
             'datasets' => [
@@ -83,11 +93,29 @@ class ExpenseBreakdownChart extends ChartWidget
 
     public function getEmptyStateDescription(): string|Htmlable|null
     {
-        return 'Catat pengeluaran bulan ini untuk melihat komposisi per kategori.';
+        return 'Catat pengeluaran '.$this->selectedMonthLabel().' untuk melihat komposisi per kategori.';
     }
 
     public function getEmptyStateIcon(): string|\BackedEnum|Htmlable
     {
         return 'heroicon-o-chart-pie';
+    }
+
+    /**
+     * Grafik kosong ketika bulan yang dipilih tidak memiliki pengeluaran,
+     * sehingga widget menampilkan empty state alih-alih kanvas kosong.
+     */
+    #[Unexposed]
+    public function isEmpty(): bool
+    {
+        return $this->breakdown()['items'] === [];
+    }
+
+    /**
+     * @return array{total: float, items: array<int, array<string, mixed>>}
+     */
+    private function breakdown(): array
+    {
+        return $this->breakdown ??= app(FinanceService::class)->categoryBreakdown($this->selectedMonth());
     }
 }
